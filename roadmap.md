@@ -1,4 +1,7 @@
 # Pendientes de esta solicitud
+- [x] Mostrar montaje pendiente y equipos faltantes en el tablero normal, ampliado y detalle sin cambiar disponibilidad.
+- [x] Mejorar colores y legibilidad de estadísticas en computador y celular.
+- [x] Probar los indicadores y verificar ambas pantallas con sesión administrativa temporal; sin desbordamiento móvil ni errores de pantalla.
 - [x] Eliminar las ocho cuentas anteriores y registros de pruebas; conservar inventario y espacios; crear cinco reservas y dos salidas externas con identidad simulada bloqueada.
 - [x] Permitir que administradores habiliten más administradores con autorización segura; comprobar rechazo de cuentas inexistentes.
 - [x] Separar avance del montaje de asistencia e inasistencias; comprobar bloqueo del montaje después de asistencia.

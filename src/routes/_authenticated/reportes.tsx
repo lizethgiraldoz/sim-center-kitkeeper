@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_authenticated/reportes")({
     </SoloAdmin>
   ),
 });
-const VERDES = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 const ESTADO_COLOR: Record<string, string> = {
   APROBADA: "var(--success)",
   SOLICITADA: "var(--warning)",
@@ -165,6 +165,7 @@ function Page() {
     .sort((a, b) => b.value - a.value);
   const datosProg = vistaProg === "PORCENTAJE" ? progPct : progDetalle;
   const estados = count(rs, (r) => r.status);
+  const estadoNombre: Record<string, string> = { APROBADA: "Aprobada", SOLICITADA: "Solicitada", CANCELADA: "Cancelada", RECHAZADA: "Rechazada", EN_CURSO: "En curso", FINALIZADA: "Finalizada" };
   const asist = count(
     rs.filter(
       (r) =>
@@ -221,30 +222,30 @@ function Page() {
   return (
     <div className="space-y-6">
       <Titulo t="Estadísticas" d="Uso actualizado de laboratorios, prácticas, equipos, insumos y demanda horaria" />
-      <div className="flex flex-wrap gap-2 items-center justify-between text-sm">
+      <div className="flex flex-wrap gap-3 items-center justify-between border-y py-4 text-sm">
         <div className="flex flex-wrap gap-2 items-center">
-          Desde <Input type="date" className="w-40" value={desde} onChange={(e) => setDesde(e.target.value)} />
-          hasta <Input type="date" className="w-40" value={hasta} onChange={(e) => setHasta(e.target.value)} />
+          Desde <Input aria-label="Estadísticas desde" type="date" className="w-40" value={desde} onChange={(e) => setDesde(e.target.value)} />
+          hasta <Input aria-label="Estadísticas hasta" type="date" className="w-40" value={hasta} onChange={(e) => setHasta(e.target.value)} />
         </div>
         <Button type="button" size="sm" variant="outline" onClick={() => q.refetch()} disabled={q.isFetching}>
           <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${q.isFetching ? "animate-spin" : ""}`} />
           Actualizar datos
         </Button>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {kpis.map((k) => (
-          <Card key={k.t} className="rounded-xl shadow-sm transition hover:shadow-md hover:-translate-y-0.5">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {kpis.map((k, index) => (
+          <Card key={k.t} className="rounded-lg shadow-none border-t-4 border-t-chart-1 [&:nth-child(2)]:border-t-chart-2 [&:nth-child(3)]:border-t-chart-3 [&:nth-child(4)]:border-t-chart-5 [&:nth-child(5)]:border-t-chart-4">
             <CardContent className="p-4 flex gap-3 items-center">
-              <span className="h-11 w-11 shrink-0 rounded-xl bg-primary/10 text-primary grid place-items-center">
+              <span className={`h-10 w-10 shrink-0 rounded-lg grid place-items-center ${["bg-primary/10 text-primary", "bg-info/10 text-info", "bg-warning/20 text-warning-foreground", "bg-chart-5/10 text-chart-5", "bg-destructive/10 text-destructive"][index]}`}>
                 <k.i className="h-5 w-5" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">{k.t}</p>
-                <p className="text-lg font-bold truncate" title={String(k.v)}>
+                <p className="text-xs font-medium text-muted-foreground">{k.t}</p>
+                <p className="text-xl font-semibold break-words leading-snug" title={String(k.v)}>
                   {k.v}
                 </p>
                 {k.sub && (
-                  <p className="text-[11px] text-muted-foreground truncate" title={k.sub}>
+                  <p className="mt-1 text-xs text-muted-foreground break-words" title={k.sub}>
                     {k.sub}
                   </p>
                 )}
@@ -253,8 +254,10 @@ function Page() {
           </Card>
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="rounded-xl shadow-sm">
+      {q.isPending && <p className="text-sm text-muted-foreground">Cargando estadísticas…</p>}
+      {q.isError && <p role="alert" className="text-sm text-destructive">No se pudieron actualizar las estadísticas.</p>}
+      <div className="grid gap-5 lg:grid-cols-2 [&>div]:min-w-0">
+        <Card className="rounded-lg shadow-none">
           <CardHeader className="space-y-2">
             <CardTitle className="text-base">Uso de horas por programa</CardTitle>
             <Tabs value={vistaProg} onValueChange={setVistaProg}>
@@ -268,13 +271,13 @@ function Page() {
               </TabsList>
             </Tabs>
           </CardHeader>
-          <CardContent className="h-72">
+          <CardContent className="h-[300px] min-w-0 px-3 pb-5 sm:px-6">
             {datosProg.length === 0 ? (
               <p className="text-sm text-muted-foreground">Sin reservas aprobadas en el periodo.</p>
             ) : (
-              <ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={datosProg}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="name" fontSize={11} />
                   <YAxis
                     fontSize={11}
@@ -284,7 +287,7 @@ function Page() {
                   <Tooltip formatter={(v: number) => (vistaProg === "PORCENTAJE" ? `${v}% de las horas` : `${v} h`)} />
                   <Bar dataKey="value" name={vistaProg === "PORCENTAJE" ? "Participación" : "Horas"} radius={[8, 8, 0, 0]}>
                     {datosProg.map((_, i) => (
-                      <Cell key={i} fill={VERDES[i % 5]} />
+                      <Cell key={i} fill={CHART_COLORS[i % 5]} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -292,41 +295,41 @@ function Page() {
             )}
           </CardContent>
         </Card>
-        <Card className="rounded-xl shadow-sm">
+        <Card className="rounded-lg shadow-none">
           <CardHeader>
             <CardTitle className="text-base">Distribución de estados</CardTitle>
           </CardHeader>
-          <CardContent className="h-72">
-            <ResponsiveContainer>
+          <CardContent className="h-[300px] min-w-0 px-3 pb-5 sm:px-6">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <PieChart>
-                <Pie data={estados} dataKey="value" nameKey="name" innerRadius={60} outerRadius={95} paddingAngle={3}>
+                <Pie isAnimationActive={false} cx="50%" cy="45%" data={estados} dataKey="value" nameKey="name" innerRadius={58} outerRadius={88} paddingAngle={3}>
                   {estados.map((e) => (
                     <Cell key={e.name} fill={ESTADO_COLOR[e.name] ?? "var(--chart-2)"} />
                   ))}
                 </Pie>
-                <Tooltip />
-                <Legend />
+                <Tooltip contentStyle={{ background: "var(--popover)", borderColor: "var(--border)", borderRadius: 8, color: "var(--popover-foreground)" }} />
+                <Legend formatter={(value: string) => estadoNombre[value] ?? value} iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
-        <Card className="rounded-xl shadow-sm">
+        <Card className="rounded-lg shadow-none">
           <CardHeader>
             <CardTitle className="text-base">Recursos e insumos más utilizados</CardTitle>
           </CardHeader>
-          <CardContent className="h-72">
+          <CardContent className="h-[300px] min-w-0 px-3 pb-5 sm:px-6">
             {recursos.length === 0 ? (
               <p className="text-sm text-muted-foreground">Sin recursos o insumos asignados en el periodo.</p>
             ) : (
-              <ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={recursos.slice(0, 8)} layout="vertical" margin={{ left: 20, right: 24 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" horizontal={false} />
                   <XAxis type="number" allowDecimals={false} fontSize={11} />
-                  <YAxis type="category" dataKey="name" width={190} fontSize={11} />
+                  <YAxis type="category" dataKey="name" width={120} fontSize={11} />
                   <Tooltip formatter={(v: number) => [`${v} unidad(es)`, "Asignadas"]} />
                   <Bar dataKey="value" name="Unidades" radius={[0, 8, 8, 0]}>
                     {recursos.slice(0, 8).map((_, i) => (
-                      <Cell key={i} fill={VERDES[i % 5]} />
+                      <Cell key={i} fill={CHART_COLORS[i % 5]} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -334,17 +337,17 @@ function Page() {
             )}
           </CardContent>
         </Card>
-        <Card className="rounded-xl shadow-sm">
+        <Card className="rounded-lg shadow-none">
           <CardHeader>
             <CardTitle className="text-base">Asistencia de docentes</CardTitle>
           </CardHeader>
-          <CardContent className="h-72">
+          <CardContent className="h-[300px] min-w-0 px-3 pb-5 sm:px-6">
             {asist.length === 0 ? (
               <p className="text-sm text-muted-foreground">Sin registros de asistencia en el periodo.</p>
             ) : (
-              <ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <PieChart>
-                  <Pie data={asist} dataKey="value" nameKey="name" innerRadius={60} outerRadius={95} paddingAngle={3}>
+                  <Pie isAnimationActive={false} cx="50%" cy="45%" data={asist} dataKey="value" nameKey="name" innerRadius={58} outerRadius={88} paddingAngle={3}>
                     {asist.map((e) => (
                       <Cell
                         key={e.name}
@@ -358,30 +361,30 @@ function Page() {
                       />
                     ))}
                   </Pie>
-                  <Tooltip />
-                  <Legend />
+                  <Tooltip contentStyle={{ background: "var(--popover)", borderColor: "var(--border)", borderRadius: 8, color: "var(--popover-foreground)" }} />
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
             )}
           </CardContent>
         </Card>
-        <Card className="rounded-xl shadow-sm">
+        <Card className="rounded-lg shadow-none">
           <CardHeader>
             <CardTitle className="text-base">Montaje de prácticas</CardTitle>
           </CardHeader>
-          <CardContent className="h-72">
+          <CardContent className="h-[300px] min-w-0 px-3 pb-5 sm:px-6">
             {montaje.length === 0 ? (
               <p className="text-sm text-muted-foreground">Sin prácticas aprobadas en el periodo.</p>
             ) : (
-              <ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={montaje}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="name" fontSize={11} />
                   <YAxis allowDecimals={false} fontSize={11} />
-                  <Tooltip />
+                  <Tooltip contentStyle={{ background: "var(--popover)", borderColor: "var(--border)", borderRadius: 8, color: "var(--popover-foreground)" }} />
                   <Bar dataKey="value" name="Prácticas" radius={[8, 8, 0, 0]}>
                     {montaje.map((_, i) => (
-                      <Cell key={i} fill={VERDES[i % 5]} />
+                      <Cell key={i} fill={CHART_COLORS[i % 5]} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -389,21 +392,21 @@ function Page() {
             )}
           </CardContent>
         </Card>
-        <Card className="rounded-xl shadow-sm">
+        <Card className="rounded-lg shadow-none">
           <CardHeader>
             <CardTitle className="text-base">Prácticas más rechazadas por disponibilidad</CardTitle>
           </CardHeader>
-          <CardContent className="h-72">
+          <CardContent className="h-[300px] min-w-0 px-3 pb-5 sm:px-6">
             {practicasRechazadasDisp.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Sin prácticas rechazadas por disponibilidad en el periodo seleccionado.
               </p>
             ) : (
-              <ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={practicasRechazadasDisp.slice(0, 10)} layout="vertical" margin={{ left: 20, right: 24 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" horizontal={false} />
                   <XAxis type="number" allowDecimals={false} fontSize={11} />
-                  <YAxis type="category" dataKey="name" width={190} fontSize={11} />
+                  <YAxis type="category" dataKey="name" width={120} fontSize={11} />
                   <Tooltip formatter={(v: number) => [`${v} rechazo(s)`, "Por disponibilidad"]} />
                   <Bar dataKey="value" name="Rechazos por disponibilidad" fill="var(--destructive)" radius={[0, 8, 8, 0]} />
                 </BarChart>
@@ -411,17 +414,17 @@ function Page() {
             )}
           </CardContent>
         </Card>
-        <Card className="rounded-xl shadow-sm lg:col-span-2">
+        <Card className="rounded-lg shadow-none lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-base">Horas pico de demanda</CardTitle>
           </CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer>
+          <CardContent className="h-[280px] min-w-0 px-3 pb-5 sm:px-6">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <LineChart data={pico}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="name" fontSize={11} />
                 <YAxis allowDecimals={false} fontSize={11} />
-                <Tooltip />
+                <Tooltip contentStyle={{ background: "var(--popover)", borderColor: "var(--border)", borderRadius: 8, color: "var(--popover-foreground)" }} />
                 <Line type="monotone" dataKey="value" name="Reservas" stroke="var(--primary)" strokeWidth={3} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>

@@ -1,8 +1,8 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 /** Convención de colores: verde libre/disponible, rojo reservado/ocupado. */
 export const COLOR_ESTADO = {
-  DISPONIBLE: { cls: "bg-emerald-500", label: "Libre / Disponible" },
-  RESERVADO: { cls: "bg-rose-600", label: "Reservado / Ocupado" },
+  DISPONIBLE: { cls: "bg-success", label: "Libre / Disponible" },
+  RESERVADO: { cls: "bg-destructive", label: "Reservado / Ocupado" },
 } as const;
 export type EstadoColorKey = keyof typeof COLOR_ESTADO;
 export function PuntoEstado({ status, extra }: { status: EstadoColorKey; extra?: string }) {

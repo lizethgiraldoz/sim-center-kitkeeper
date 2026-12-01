@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarCheck2, ChevronDown, ChevronRight, DoorOpen, Maximize2, Percent, Users, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock3, CalendarCheck2, ChevronDown, ChevronRight, DoorOpen, Maximize2, Percent, Users, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { LeyendaColores } from "@/components/EstadoColor";
 import { SoloAdmin, Titulo } from "@/components/SoloAdmin";
+import { preparationStatus } from "@/lib/preparation-status";
 import { hora, type Row } from "@/lib/app-data";
 export const Route = createFileRoute("/_authenticated/disponibilidad")({
   head: () => ({ meta: [
@@ -68,6 +69,13 @@ function asignarCarriles(reservas: Row[]): Array<{ r: Row; lane: number; lanes: 
   const totalLanes = Math.max(1, finPorCarril.length);
   return asignadas.map((item) => ({ ...item, lanes: totalLanes }));
 }
+function PreparationBadge({ reservation }: { reservation: Row }) {
+  const state = preparationStatus(reservation);
+  const Icon = state.tone === "missing" ? AlertTriangle : state.tone === "ready" ? CheckCircle2 : Clock3;
+  return <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ${state.tone === "missing" ? "bg-orange/15 text-orange" : state.tone === "ready" ? "bg-success/10 text-success" : "bg-warning/25 text-warning-foreground"}`}>
+    <Icon className="h-3 w-3 shrink-0" />{state.label}
+  </span>;
+}
 function Page() {
   const [dia, setDia] = useState<string>(hoyBogota);
   const [zonaFiltro, setZonaFiltro] = useState<string>("TODAS");
@@ -89,18 +97,22 @@ function Page() {
   const hasta = new Date(`${dia}T23:59:59-05:00`).toISOString();
   const q = useQuery({
     queryKey: ["disponibilidad", dia],
+    refetchOnWindowFocus: true,
+    refetchInterval: 30_000,
     queryFn: async () => {
       const [sp, rs] = await Promise.all([
         supabase.from("spaces").select("*").order("name"),
         supabase
           .from("reservations")
           .select(
-            "id, space_id, starts_at, ends_at, status, programa, semestre, participants, docente_responsable_nombre, solicitante_nombre, activities(name)"
+            "id, space_id, starts_at, ends_at, status, programa, semestre, participants, docente_responsable_nombre, solicitante_nombre, estado_montaje, falta_equipo, activities(name)"
           )
           .in("status", ["APROBADA", "EN_CURSO"])
           .lt("starts_at", hasta)
           .gt("ends_at", desde),
       ]);
+      if (sp.error) throw sp.error;
+      if (rs.error) throw rs.error;
       return {
         spaces: sp.data ?? [],
         res: rs.data ?? [],
@@ -127,6 +139,9 @@ function Page() {
     }
     return map;
   }, [q.data?.res]);
+  const pendientes = (q.data?.res ?? []).filter((r: Row) =>
+    espaciosFiltrados.some((s: Row) => s.id === r.space_id) && preparationStatus(r).tone !== "ready"
+  );
   const kpis = useMemo(() => {
     const spaces = espaciosFiltrados;
     const idsVisibles = new Set(spaces.map((s: Row) => s.id));
@@ -245,16 +260,16 @@ function Page() {
         />
         {/* 3 Tarjetas KPI minimalistas en línea */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Card className="border-emerald-200/70 bg-card">
+          <Card className="border-success/20 bg-card">
             <CardContent className="flex items-center justify-between p-4">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">Espacios disponibles ahora</p>
-                <p className="mt-1 text-2xl font-bold text-emerald-600">
+                <p className="mt-1 text-2xl font-bold text-success">
                   {kpis.disponiblesAhora}{" "}
                   <span className="text-sm font-normal text-muted-foreground">/ {kpis.totalEspacios}</span>
                 </p>
               </div>
-              <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-600">
+              <div className="rounded-lg bg-success/10 p-2.5 text-success">
                 <DoorOpen className="h-5 w-5" />
               </div>
             </CardContent>
@@ -265,7 +280,7 @@ function Page() {
                 <p className="text-xs font-medium text-muted-foreground">Prácticas programadas hoy</p>
                 <p className="mt-1 text-2xl font-bold text-foreground">{kpis.practicasHoy}</p>
               </div>
-              <div className="rounded-lg bg-rose-50 p-2.5 text-rose-600">
+              <div className="rounded-lg bg-info/10 p-2.5 text-info">
                 <CalendarCheck2 className="h-5 w-5" />
               </div>
             </CardContent>
@@ -282,6 +297,16 @@ function Page() {
             </CardContent>
           </Card>
         </div>
+        {q.isError && <p role="alert" className="text-sm text-destructive">No se pudo actualizar el tablero.</p>}
+        {pendientes.length > 0 && <section aria-label="Salas con preparación pendiente" className="border-l-4 border-warning bg-warning/10 px-4 py-3">
+          <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><AlertTriangle className="h-4 w-4 text-orange" />Preparación por completar · {pendientes.length} práctica(s)</h2>
+          <div className="flex flex-wrap gap-2">{pendientes.map((r: Row) => {
+            const space = espaciosFiltrados.find((s: Row) => s.id === r.space_id);
+            return <Button key={r.id} variant="outline" className="h-auto max-w-full flex-wrap justify-start gap-2 bg-card py-2 text-left" onClick={() => space && setDetalle({ reserva: r, space })}>
+              <span className="break-words text-xs">{space?.name} · {hora(r.starts_at)}</span><PreparationBadge reservation={r} />
+            </Button>;
+          })}</div>
+        </section>}
         {/* Barra de filtros y botón para expandir */}
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3 p-3">
@@ -380,10 +405,11 @@ function Page() {
                 return (
                   <div key={zonaKey} className="border-b last:border-b-0">
                     {/* Encabezado del acordeón de zona */}
-                    <button
+                    <Button
                       type="button"
                       onClick={() => toggleZona(zonaKey)}
-                      className="flex w-full items-center bg-muted/40 py-2 text-left text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
+                      variant="ghost"
+                      className="flex h-auto rounded-none w-full justify-start items-center bg-muted/40 py-2 text-left text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
                     >
                       <span className="sticky left-0 z-20 inline-flex items-center gap-1.5 px-3">
                         {abierta ? (
@@ -396,13 +422,13 @@ function Page() {
                           {espaciosZona.length} {espaciosZona.length === 1 ? "espacio" : "espacios"}
                         </Badge>
                       </span>
-                    </button>
+                    </Button>
                     {/* Filas de salones y subdivisiones */}
                     {abierta &&
                       espaciosZona.map((s: Row) => {
                         const rs = reservasPorEspacio.get(s.id) ?? [];
                         const carriles = asignarCarriles(rs);
-                        const rowHeight = Math.max(44, (carriles[0]?.lanes ?? 1) * 32 + 12);
+                        const rowHeight = Math.max(62, (carriles[0]?.lanes ?? 1) * 32 + 12);
                         return (
                           <div
                             key={s.id}
@@ -410,14 +436,14 @@ function Page() {
                           >
                             {/* Columna izquierda fija */}
                             <div className="sticky left-0 z-20 flex items-center justify-between gap-2 border-r bg-card px-3 py-2 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
-                              <span className="truncate text-xs font-medium text-foreground" title={s.name}>
-                                {s.name}
-                              </span>
+                              <div className="min-w-0 space-y-1"><span className="block truncate text-xs font-medium text-foreground" title={s.name}>{s.name}</span>
+                                {rs.length > 0 && <PreparationBadge reservation={rs.find((r: Row) => preparationStatus(r).tone === "missing") ?? rs.find((r: Row) => preparationStatus(r).tone === "pending") ?? rs[0]} />}
+                              </div>
                               <Badge
                                 variant="outline"
                                 className={`shrink-0 text-[10px] font-normal ${
                                   aforoMin > 0
-                                    ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                                    ? "border-success/30 bg-success/10 text-success"
                                     : "text-muted-foreground"
                                 }`}
                               >
@@ -426,7 +452,7 @@ function Page() {
                             </div>
                             {/* Eje Horizontal desplazable (06:00 a 19:00 en recuadros individuales) */}
                             <div
-                              className="relative bg-emerald-50/50"
+                              className="relative bg-success/5"
                               style={{ height: `${rowHeight}px` }}
                             >
                               {/* Rejilla horaria de fondo */}
@@ -435,7 +461,7 @@ function Page() {
                                 style={{ gridTemplateColumns: `repeat(${TOTAL_COLUMNAS}, minmax(80px, 1fr))` }}
                               >
                                 {HORAS.map((h) => (
-                                  <div key={h} className="border-l border-emerald-950/10 first:border-l-0" />
+                                  <div key={h} className="border-l border-success/10 first:border-l-0" />
                                 ))}
                               </div>
                               {/* Bloques / píldoras rojas de reservas activas */}
@@ -454,7 +480,7 @@ function Page() {
                                 return (
                                   <Tooltip key={r.id}>
                                     <TooltipTrigger asChild>
-                                      <button
+                                      <Button
                                         type="button"
                                         onClick={() => setDetalle({ reserva: r, space: s })}
                                         style={{
@@ -463,13 +489,14 @@ function Page() {
                                           top: `calc(${topPct}% + 4px)`,
                                           height: `calc(${heightPct}% - 8px)`,
                                         }}
-                                        className="absolute z-10 flex items-center bg-rose-600 text-white rounded-lg shadow-sm px-2.5 py-1 text-xs font-medium truncate text-left transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                                        variant="ghost"
+                                        className="absolute z-10 flex justify-start items-center bg-destructive text-destructive-foreground rounded-lg shadow-sm px-2.5 py-1 text-xs font-medium truncate text-left transition hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                       >
-                                        <span className="truncate">{modulo}</span>
-                                      </button>
+                                        <span className="truncate">{modulo}</span>{preparationStatus(r).tone !== "ready" && <AlertTriangle className="ml-1 h-3.5 w-3.5 shrink-0" aria-label={preparationStatus(r).label} />}
+                                      </Button>
                                     </TooltipTrigger>
                                     <TooltipContent side="top" className="max-w-xs space-y-1 text-xs">
-                                      <p className="font-semibold">{modulo}</p>
+                                      <p className="font-semibold">{modulo}</p><PreparationBadge reservation={r} />{r.estado_montaje === "FALTA_EQUIPO" && <p>{preparationStatus(r).detail}</p>}
                                       <p>
                                         <span className="opacity-75">Docente:</span> {docente}
                                       </p>
@@ -577,22 +604,22 @@ function Page() {
                         const rs = reservasPorEspacio.get(s.id) ?? [];
                         const carriles = asignarCarriles(rs);
                         const lanesCount = carriles[0]?.lanes ?? 1;
-                        const rowHeight = Math.max(30, lanesCount * 24 + 6);
+                        const rowHeight = Math.max(56, lanesCount * 24 + 6);
                         return (
                           <div
                             key={s.id}
                             className="grid grid-cols-[230px_1fr] border-t border-border/50"
                           >
                             <div className="sticky left-0 z-20 flex items-center justify-between gap-1.5 border-r bg-card px-2.5 py-1">
-                              <span className="truncate text-[11px] font-medium text-foreground" title={s.name}>
-                                {s.name}
-                              </span>
+                              <div className="min-w-0 space-y-1"><span className="block truncate text-[11px] font-medium text-foreground" title={s.name}>{s.name}</span>
+                                {rs.length > 0 && <PreparationBadge reservation={rs.find((r: Row) => preparationStatus(r).tone === "missing") ?? rs.find((r: Row) => preparationStatus(r).tone === "pending") ?? rs[0]} />}
+                              </div>
                               <span className="shrink-0 rounded border px-1.5 py-0.2 text-[10px] text-muted-foreground">
                                 {s.capacity ?? 0}
                               </span>
                             </div>
                             <div
-                              className="relative bg-emerald-50/55"
+                              className="relative bg-success/5"
                               style={{ height: `${rowHeight}px` }}
                             >
                               <div
@@ -600,7 +627,7 @@ function Page() {
                                 style={{ gridTemplateColumns: `repeat(${TOTAL_COLUMNAS}, minmax(62px, 1fr))` }}
                               >
                                 {HORAS.map((h) => (
-                                  <div key={h} className="border-l border-emerald-950/10 first:border-l-0" />
+                                  <div key={h} className="border-l border-success/10 first:border-l-0" />
                                 ))}
                               </div>
                               {carriles.map(({ r, lane, lanes }) => {
@@ -625,7 +652,7 @@ function Page() {
                                           top: `calc(${topPct}% + 2px)`,
                                           height: `calc(${heightPct}% - 4px)`,
                                         }}
-                                        className="absolute z-10 flex cursor-default items-center rounded bg-rose-600 px-2 text-[11px] font-medium text-white shadow-2xs truncate"
+                                        className="absolute z-10 flex cursor-default items-center rounded bg-destructive px-2 text-[11px] font-medium text-destructive-foreground shadow-2xs truncate"
                                       >
                                         <span className="truncate">
                                           {modulo}
@@ -636,7 +663,7 @@ function Page() {
                                       </div>
                                     </TooltipTrigger>
                                     <TooltipContent side="top" className="max-w-xs space-y-1 text-xs">
-                                      <p className="font-semibold">{modulo}</p>
+                                      <p className="font-semibold">{modulo}</p><PreparationBadge reservation={r} />{r.estado_montaje === "FALTA_EQUIPO" && <p>{preparationStatus(r).detail}</p>}
                                       <p>
                                         <span className="opacity-75">Docente:</span> {docente}
                                       </p>
@@ -668,7 +695,7 @@ function Page() {
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-base">
-                <span className="inline-block h-2.5 w-2.5 rounded-full bg-rose-600" />
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-destructive" />
                 {detalle?.reserva.activities?.name ?? "Detalle de reserva"}
               </DialogTitle>
             </DialogHeader>
@@ -676,6 +703,9 @@ function Page() {
               <dl className="grid grid-cols-[135px_1fr] gap-x-3 gap-y-2 rounded-lg border bg-muted/20 p-3.5 text-xs">
                 <dt className="text-muted-foreground">Espacio</dt>
                 <dd className="font-medium">{detalle.space.name}</dd>
+                <dt className="text-muted-foreground">Preparación</dt>
+                <dd><PreparationBadge reservation={detalle.reserva} /></dd>
+                {detalle.reserva.estado_montaje === "FALTA_EQUIPO" && <><dt className="text-muted-foreground">Equipos faltantes</dt><dd className="break-words font-medium">{preparationStatus(detalle.reserva).detail}</dd></>}
                 <dt className="text-muted-foreground">Docente</dt>
                 <dd className="font-medium">
                   {detalle.reserva.docente_responsable_nombre ?? detalle.reserva.solicitante_nombre ?? "—"}
