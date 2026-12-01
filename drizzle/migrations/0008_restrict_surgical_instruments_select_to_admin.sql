@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "lectura autenticados" ON public.surgical_instruments;

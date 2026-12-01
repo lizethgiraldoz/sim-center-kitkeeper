@@ -57,6 +57,13 @@
       "when": 1794324815304,
       "tag": "0007_aforos_inventario_salida_fechas",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796095024302,
+      "tag": "0008_restrict_surgical_instruments_select_to_admin",
+      "breakpoints": true
     }
   ]
 }
