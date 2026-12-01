@@ -13,7 +13,13 @@ import { LeyendaColores } from "@/components/EstadoColor";
 import { SoloAdmin, Titulo } from "@/components/SoloAdmin";
 import { hora, type Row } from "@/lib/app-data";
 export const Route = createFileRoute("/_authenticated/disponibilidad")({
-  head: () => ({ meta: [{ title: "Disponibilidad · Laboratorio de Simulación UdeA" }] }),
+  head: () => ({ meta: [
+    { title: "Disponibilidad · Laboratorio de Simulación UdeA" },
+    { name: "description", content: "Disponibilidad de espacios y bloqueos del Laboratorio de Simulación." },
+    { property: "og:title", content: "Disponibilidad · Laboratorio de Simulación UdeA" },
+    { property: "og:description", content: "Disponibilidad de espacios y bloqueos del Laboratorio de Simulación." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <SoloAdmin>
       <Page />

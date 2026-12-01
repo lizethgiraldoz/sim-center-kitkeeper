@@ -8,7 +8,13 @@ import { Titulo } from "@/components/SoloAdmin";
 import { useCatalogos, useSessionUser } from "@/lib/app-data";
 
 export const Route = createFileRoute("/_authenticated/nueva-reserva")({
-  head: () => ({ meta: [{ title: "Nueva reserva · Laboratorio de Simulación UdeA" }] }),
+  head: () => ({ meta: [
+    { title: "Nueva reserva · Laboratorio de Simulación UdeA" },
+    { name: "description", content: "Solicita prácticas de simulación y préstamos externos con el formato institucional." },
+    { property: "og:title", content: "Nueva reserva · Laboratorio de Simulación UdeA" },
+    { property: "og:description", content: "Solicita prácticas de simulación y préstamos externos con el formato institucional." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: Page,
 });
 
@@ -18,7 +24,7 @@ function Page() {
   const qc = useQueryClient();
   const { data: me } = useSessionUser();
   const perfil = useQuery({ queryKey: ["mi-perfil", me?.id], enabled: !!me?.id,
-    queryFn: async () => (await supabase.from("profiles").select("estado_cuenta").eq("id", me!.id).maybeSingle()).data });
+    queryFn: async () => (await supabase.from("profiles").select("estado_cuenta").eq("id", me?.id ?? "").maybeSingle()).data });
   if (me && !me.isAdmin && perfil.data && perfil.data.estado_cuenta !== "VERIFICADA")
     return <Alert className="max-w-xl"><AlertTitle>{perfil.data.estado_cuenta === "RECHAZADA" ? "Cuenta rechazada" : "Cuenta pendiente de verificación"}</AlertTitle>
       <AlertDescription>{perfil.data.estado_cuenta === "RECHAZADA" ? "El administrador no aprobó tu cuenta. Comunícate con el Laboratorio de Simulación." : "El administrador debe aprobar tu cuenta antes de que puedas enviar reservas."}</AlertDescription></Alert>;

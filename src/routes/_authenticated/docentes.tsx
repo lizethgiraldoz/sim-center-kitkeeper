@@ -10,7 +10,13 @@ import { SoloAdmin, Titulo } from "@/components/SoloAdmin";
 import { fmt, type Row } from "@/lib/app-data";
 
 export const Route = createFileRoute("/_authenticated/docentes")({
-  head: () => ({ meta: [{ title: "Verificación de docentes · Laboratorio de Simulación UdeA" }] }),
+  head: () => ({ meta: [
+    { title: "Cuentas y administradores · Laboratorio de Simulación UdeA" },
+    { name: "description", content: "Verificación de docentes y autorización segura de nuevos administradores." },
+    { property: "og:title", content: "Cuentas y administradores · Laboratorio de Simulación UdeA" },
+    { property: "og:description", content: "Verificación de docentes y autorización segura de nuevos administradores." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => <SoloAdmin><Page /></SoloAdmin>,
 });
 

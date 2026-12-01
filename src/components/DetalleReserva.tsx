@@ -167,7 +167,7 @@ function AutorizacionSalida({ r, form, onChanged }: { r: Row; form: Row; onChang
       reservationId: r.id,
       title: aprobar ? "Salida de bienes aprobada" : "Salida de bienes rechazada",
       body: aprobar ? `La salida a ${form.destination ?? "destino"} fue autorizada. Ya puedes imprimir el formato VA-SL-FO-010.` : `La salida a ${form.destination ?? "destino"} fue rechazada. ${motivo.trim().slice(0, 80)}`,
-    } }).catch(() => {});
+    } }).catch(() => toast.warning("El cambio se guardó, pero no se pudo enviar el aviso."));
     toast.success(aprobar ? "Salida autorizada" : "Salida rechazada");
     onChanged();
   };
@@ -247,7 +247,7 @@ function ReprogramarModal({ r, onClose, onDone }: { r: Row; onClose: () => void;
           title: "Reserva reprogramada",
           body: `${r.activities?.name ?? "Tu reserva"} fue reprogramada para ${fmt(nuevoStartsAt)} – ${hora(nuevoEndsAt)}.`,
         },
-      }).catch(() => {});
+      }).catch(() => toast.warning("El cambio se guardó, pero no se pudo enviar el aviso."));
     }
     setBusy(false);
     window.__lovableEvents?.track?.("project.reservation_status_changed", { status: "REPROGRAMADA" });

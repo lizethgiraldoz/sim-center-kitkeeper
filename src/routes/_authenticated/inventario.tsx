@@ -22,7 +22,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { RelojHora } from "@/components/RelojHora";import { SoloAdmin, Titulo } from "@/components/SoloAdmin";
 import type { Row } from "@/lib/app-data";
 export const Route = createFileRoute("/_authenticated/inventario")({
-  head: () => ({ meta: [{ title: "Inventario y quirófano · Laboratorio de Simulación UdeA" }] }),
+  head: () => ({ meta: [
+    { title: "Inventario y quirófano · Laboratorio de Simulación UdeA" },
+    { name: "description", content: "Inventario de equipos, simuladores e instrumental del laboratorio." },
+    { property: "og:title", content: "Inventario y quirófano · Laboratorio de Simulación UdeA" },
+    { property: "og:description", content: "Inventario de equipos, simuladores e instrumental del laboratorio." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => <SoloAdmin><Page /></SoloAdmin>,
 });
 const ESTADOS = ["DISPONIBLE", "EN_MANTENIMIENTO", "FUERA_DE_SERVICIO"] as const;

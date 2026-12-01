@@ -26,7 +26,13 @@ export const Route = createFileRoute("/_authenticated/prestamos-externos")({
   validateSearch: (search: Record<string, unknown>) => ({
     id: typeof search["id"] === "string" ? search["id"] : undefined,
   }),
-  head: () => ({ meta: [{ title: "Préstamos y salidas externas · Laboratorio de Simulación UdeA" }] }),
+  head: () => ({ meta: [
+    { title: "Préstamos y salidas externas · Laboratorio de Simulación UdeA" },
+    { name: "description", content: "Gestión y autorización de préstamos y salidas externas de equipos." },
+    { property: "og:title", content: "Préstamos y salidas externas · Laboratorio de Simulación UdeA" },
+    { property: "og:description", content: "Gestión y autorización de préstamos y salidas externas de equipos." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => <SoloAdmin><Page /></SoloAdmin>,
 });
 const KIND: Record<string, string> = {
@@ -888,7 +894,7 @@ function ModalGestionPrestamoExterno({
         title: "Préstamo y salida externa aprobados",
         body: `Tu salida a ${form?.destination ?? "destino"} fue autorizada. Ya puedes descargar el formato VA-SL-FO-010.`,
       },
-    }).catch(() => {});
+    }).catch(() => toast.warning("El cambio se guardó, pero no se pudo enviar el aviso."));
     toast.success("Préstamo externo aprobado y autorizado (VA-SL-FO-010)");
     onChanged();
   };
@@ -919,7 +925,7 @@ function ModalGestionPrestamoExterno({
         title: "Préstamo externo rechazado",
         body: `Motivo: ${motivoRechazo.trim().slice(0, 120)}`,
       },
-    }).catch(() => {});
+    }).catch(() => toast.warning("El cambio se guardó, pero no se pudo enviar el aviso."));
     toast.success("Solicitud de préstamo rechazada y notificada al docente");
     onChanged();
   };

@@ -8,7 +8,13 @@ import { SoloAdmin, Titulo } from "@/components/SoloAdmin";
 import { Seguimiento } from "@/components/Seguimiento";
 import { RESERVA_SELECT, fmt, hora, type Row } from "@/lib/app-data";
 export const Route = createFileRoute("/_authenticated/asistencia")({
-  head: () => ({ meta: [{ title: "Asistencias · Laboratorio de Simulación UdeA" }, { name: "description", content: "Asistencia de docentes e historial de inasistencias del Laboratorio de Simulación." }] }),
+  head: () => ({ meta: [
+    { title: "Asistencias e inasistencias · Laboratorio de Simulación UdeA" },
+    { name: "description", content: "Registro de asistencia de docentes e historial de inasistencias." },
+    { property: "og:title", content: "Asistencias e inasistencias · Laboratorio de Simulación UdeA" },
+    { property: "og:description", content: "Registro de asistencia de docentes e historial de inasistencias." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => <SoloAdmin><Page /></SoloAdmin>,
 });
 function Page() {

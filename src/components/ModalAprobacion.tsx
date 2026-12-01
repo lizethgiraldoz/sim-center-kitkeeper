@@ -189,7 +189,7 @@ export function ModalAprobacion({
           title: "Reserva reasignada",
           body: `${r.activities?.name ?? "Tu reserva"} fue reasignada a ${espacioSel?.name ?? "nuevo espacio"} para ${fmt(nuevoStartsAt)} – ${hora(nuevoEndsAt)}.`,
         },
-      }).catch(() => {});
+      }).catch(() => toast.warning("El cambio se guardó, pero no se pudo enviar el aviso."));
       toast.success("Espacio y/o fecha reasignados y docente notificado");
       onDone();
       return;
@@ -229,7 +229,7 @@ export function ModalAprobacion({
           ? `${r.activities?.name ?? "Tu reserva"} fue aprobada para ${fmt(nuevoStartsAt)} – ${hora(nuevoEndsAt)}${espacioSel ? ` (${espacioSel.name})` : ""}.`
           : `${r.activities?.name ?? "Tu reserva"} fue aprobada para ${fmt(nuevoStartsAt)}.`,
       },
-    }).catch(() => {});
+    }).catch(() => toast.warning("El cambio se guardó, pero no se pudo enviar el aviso."));
     toast.success(horarioModificado ? "Aprobación registrada con nuevo horario y aviso al docente" : "Aprobación definitiva registrada");
     onDone();
   };

@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fmt, useSessionUser } from "@/lib/app-data";
+import { toast } from "sonner";
 import { notifyReservationPush } from "@/lib/push.functions";
 
 /** Chat ligado a una sola reserva; solo se renderiza dentro del detalle de la solicitud. */
@@ -34,10 +35,11 @@ export function ChatReserva({ reservationId, teacherId }: { reservationId: strin
 
   const enviar = async () => {
     const m = txt.trim(); if (!m) return;
+    const { error } = await supabase.from("reservation_messages").insert({ reservation_id: reservationId, mensaje: m });
+    if (error) { toast.error("No se pudo guardar el mensaje."); return; }
     setTxt("");
-    await supabase.from("reservation_messages").insert({ reservation_id: reservationId, mensaje: m });
     q.refetch();
-    void notifyReservationPush({ data: { reservationId, title: "Nuevo mensaje en tu reserva", body: m.slice(0, 120) } }).catch(() => {});
+    void notifyReservationPush({ data: { reservationId, title: "Nuevo mensaje en tu reserva", body: m.slice(0, 120) } }).catch(() => toast.warning("El mensaje se guardó, pero no se pudo enviar el aviso."));
   };
 
   return (

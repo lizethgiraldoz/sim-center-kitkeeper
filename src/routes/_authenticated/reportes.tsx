@@ -25,12 +25,13 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SoloAdmin, Titulo } from "@/components/SoloAdmin";
 import { type Row } from "@/lib/app-data";
 export const Route = createFileRoute("/_authenticated/reportes")({
-  head: () => ({
-    meta: [
-      { title: "Estadísticas · Laboratorio de Simulación UdeA" },
-      { name: "description", content: "Panel de uso de laboratorios y recursos del Laboratorio de Simulación." },
-    ],
-  }),
+  head: () => ({ meta: [
+    { title: "Estadísticas · Laboratorio de Simulación UdeA" },
+    { name: "description", content: "Estadísticas de reservas, asistencia y preparación de prácticas." },
+    { property: "og:title", content: "Estadísticas · Laboratorio de Simulación UdeA" },
+    { property: "og:description", content: "Estadísticas de reservas, asistencia y preparación de prácticas." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <SoloAdmin>
       <Page />

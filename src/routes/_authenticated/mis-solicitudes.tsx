@@ -16,7 +16,13 @@ import { Titulo } from "@/components/SoloAdmin";
 import { notifyReservationPush } from "@/lib/push.functions";
 import { RESERVA_SELECT, fmt, hora, useSessionUser, type Row } from "@/lib/app-data";
 export const Route = createFileRoute("/_authenticated/mis-solicitudes")({
-  head: () => ({ meta: [{ title: "Mis solicitudes · Laboratorio de Simulación UdeA" }] }),
+  head: () => ({ meta: [
+    { title: "Mis solicitudes · Laboratorio de Simulación UdeA" },
+    { name: "description", content: "Consulta tus reservas, préstamos externos y mensajes del laboratorio." },
+    { property: "og:title", content: "Mis solicitudes · Laboratorio de Simulación UdeA" },
+    { property: "og:description", content: "Consulta tus reservas, préstamos externos y mensajes del laboratorio." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: Page,
 });
 function prioridadEstado(status?: string | null): number {
@@ -46,7 +52,7 @@ function Page() {
         await supabase
           .from("reservations")
           .select(RESERVA_SELECT)
-          .eq("teacher_id", me!.id)
+          .eq("teacher_id", me?.id ?? "")
           .order("starts_at", { ascending: true })
           .order("created_at", { ascending: true })
       ).data ?? [],
@@ -56,6 +62,7 @@ function Page() {
   const [canc, setCanc] = useState<Row | null>(null);
   const [just, setJust] = useState("");
   const cancelar = async () => {
+    if (!canc) return;
     const { error } = await supabase.rpc("cancelar_reserva_justificada", {
       _id: canc.id,
       _justificacion: just.trim(),
@@ -70,7 +77,7 @@ function Page() {
           title: "Reserva cancelada",
           body: `${canc.activities?.name ?? "Una reserva"} (${fmt(canc.starts_at)}) fue cancelada. Motivo: ${just.trim().slice(0, 100)}`,
         },
-      }).catch(() => {});
+      }).catch(() => toast.warning("El cambio se guardó, pero no se pudo enviar el aviso."));
       toast.success("Reserva cancelada");
       setCanc(null);
       q.refetch();

@@ -18,7 +18,13 @@ import { SoloAdmin, Titulo } from "@/components/SoloAdmin";
 import { RESERVA_SELECT, fmt, hora, useCatalogos, type Row } from "@/lib/app-data";
 import { notifyReservationPush } from "@/lib/push.functions";
 export const Route = createFileRoute("/_authenticated/solicitudes")({
-  head: () => ({ meta: [{ title: "Gestión prácticas en laboratorio · Laboratorio de Simulación UdeA" }] }),
+  head: () => ({ meta: [
+    { title: "Gestión prácticas en laboratorio · Laboratorio de Simulación UdeA" },
+    { name: "description", content: "Revisión, aprobación y asignación de espacios para prácticas docentes." },
+    { property: "og:title", content: "Gestión prácticas en laboratorio · Laboratorio de Simulación UdeA" },
+    { property: "og:description", content: "Revisión, aprobación y asignación de espacios para prácticas docentes." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => <SoloAdmin><Page /></SoloAdmin>,
 });
 function normalizarTexto(s: string): string {
@@ -283,7 +289,7 @@ function Page() {
                       title: "Reserva rechazada",
                       body: `${rechazo.activities?.name ?? "Tu reserva"} fue rechazada. Motivo: ${motivo.trim().slice(0, 100)}`,
                     },
-                  }).catch(() => {});
+                  }).catch(() => toast.warning("El cambio se guardó, pero no se pudo enviar el aviso."));
                   setRechazo(null);
                 }
               }}
