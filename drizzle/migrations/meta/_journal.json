@@ -71,6 +71,13 @@
       "when": 1796096550443,
       "tag": "0009_admin_assignment_and_tracking_invariants",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796098387943,
+      "tag": "0010_allow_verified_administrator_bootstrap",
+      "breakpoints": true
     }
   ]
 }

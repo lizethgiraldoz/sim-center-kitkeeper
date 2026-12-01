@@ -1,6 +1,7 @@
 # Pendientes de esta solicitud
-- [ ] Eliminar las cuentas actuales y registros de pruebas, conservar inventario y espacios; crear cinco reservas y dos salidas externas con cuentas simuladas.
-- [ ] Permitir que administradores habiliten más administradores con autorización segura.
-- [ ] Separar avance del montaje de asistencia e inasistencias.
-- [ ] Revisar todos los disparadores de notificaciones y probar destinatarios y recordatorio.
-- [ ] Verificar funcionamiento y documentar límites de la prueba en dispositivos reales.
+- [x] Eliminar las ocho cuentas anteriores y registros de pruebas; conservar inventario y espacios; crear cinco reservas y dos salidas externas con identidad simulada bloqueada.
+- [x] Permitir que administradores habiliten más administradores con autorización segura; comprobar rechazo de cuentas inexistentes.
+- [x] Separar avance del montaje de asistencia e inasistencias; comprobar bloqueo del montaje después de asistencia.
+- [x] Revisar disparadores, destinatarios y recordatorio horario; comprobar aceptación de dos avisos por Firebase y acceso autenticado del recordatorio.
+- [x] Verificar pantallas autenticadas y pruebas automáticas; retirar cuentas temporales y funciones de limpieza.
+- [ ] Confirmar recepción visible en PC y celular tras republicar y registrar nuevamente los dispositivos: requiere los dispositivos de la usuaria; Firebase aceptó dos envíos, uno falló y no hubo destinatarios para el evento cruzado de prueba.
