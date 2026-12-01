@@ -142,8 +142,8 @@ function Page() {
         return minAhora >= ini && minAhora < fin;
       });
       if (!ocupadoAhora) disponiblesAhora += 1;
-      const intervalos = rs
-        .map((r: Row) => [
+      const intervalos: [number, number][] = rs
+        .map((r: Row): [number, number] => [
           Math.max(minDiaIni, minutosBogota(r.starts_at)),
           Math.min(minDiaFin, minutosBogota(r.ends_at)),
         ])

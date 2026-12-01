@@ -76,7 +76,7 @@ export function ModalAprobacion({
       setS0(newStart);
       setS1(newEnd);
       const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-space-id]") as HTMLElement | null;
-      const hoverSpaceId = el?.dataset.spaceId;
+      const hoverSpaceId = el?.dataset["spaceId"];
       if (hoverSpaceId) {
         const sp = spacesRef.current.find((x: Row) => x.id === hoverSpaceId);
         if (sp && participantsRef.current <= sp.capacity && sp.status !== "EN_MANTENIMIENTO" && sp.status !== "FUERA_DE_SERVICIO") {

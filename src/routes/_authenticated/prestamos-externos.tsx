@@ -24,7 +24,7 @@ import { useNoLeidos } from "@/lib/unread";
 import { notifyReservationPush } from "@/lib/push.functions";
 export const Route = createFileRoute("/_authenticated/prestamos-externos")({
   validateSearch: (search: Record<string, unknown>) => ({
-    id: typeof search.id === "string" ? search.id : undefined,
+    id: typeof search["id"] === "string" ? search["id"] : undefined,
   }),
   head: () => ({ meta: [{ title: "Préstamos y salidas externas · Laboratorio de Simulación UdeA" }] }),
   component: () => <SoloAdmin><Page /></SoloAdmin>,
@@ -123,16 +123,16 @@ function levenshtein(a: string, b: string): number {
   if (!b.length) return a.length;
   const dp = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
-    let prev = dp[0];
+    let prev = dp[0] ?? 0;
     dp[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      const temp = dp[j];
+      const temp = dp[j] ?? 0;
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      dp[j] = Math.min(temp + 1, (dp[j - 1] ?? 0) + 1, prev + cost);
       prev = temp;
     }
   }
-  return dp[b.length];
+  return dp[b.length] ?? 0;
 }
 function coincideResponsablePrestamo(consulta: string, r: Row): boolean {
   const q = normalizarTexto(consulta);
@@ -527,7 +527,7 @@ function Page() {
                         <span>
                           <strong>Duración:</strong> {temp.duracion}
                         </span>
-                        <span className={`font-semibold ${temp.tone}`}>{temp.etiqueta}</span>
+                        <span className="font-semibold">{temp.estado}</span>
                       </p>
                       <p className="text-xs">
                         <strong>Dispositivos solicitados:</strong> {resumenElementosPrestados(r)}

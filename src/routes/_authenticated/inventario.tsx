@@ -128,16 +128,16 @@ function levenshtein(a: string, b: string): number {
   if (!b.length) return a.length;
   const dp = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
-    let prev = dp[0];
+    let prev = dp[0] ?? 0;
     dp[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      const temp = dp[j];
+      const temp = dp[j] ?? 0;
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      dp[j] = Math.min(temp + 1, (dp[j - 1] ?? 0) + 1, prev + cost);
       prev = temp;
     }
   }
-  return dp[b.length];
+  return dp[b.length] ?? 0;
 }
 function evaluarCoincidencia(query: string, r: Row): { score: number; exacta: boolean } {
   const q = normalizarTexto(query);
@@ -295,7 +295,7 @@ function Page() {
     queryKey: ["inventario"],
     queryFn: async () => {
       const nowMs = Date.now();
-      const [r, k, a] = await Promise.all([
+      const [r, k, a, fRes] = await Promise.all([
         supabase.from("resources").select("*, resource_categories(name, kind)").order("name"),
         supabase.from("quirofano_instrumental").select("*"),
         supabase
@@ -303,16 +303,11 @@ function Page() {
           .select("resource_id, quantity, cantidad_aprobada, resources(name), reservations!inner(id, status, starts_at, ends_at, leaves_faculty, salida_estado, solicitante_nombre, docente_responsable_nombre, notes, spaces(name))")
           .in("reservations.status", ["APROBADA", "EN_CURSO"]),
         supabase
-          .from("external_exit_forms")
+          .from("external_borrow_forms")
           .select("reservation_id, responsible_name, destination, departure_at, return_at, items, estado"),
       ]);
       const formPorReserva = new Map<string, Row>();
-      for (const f of ((arguments[0] ? [] : []) as Row[])) { /* noop */ }
-      // Mapear formularios externos por reservation_id sin afectar el join principal
-      const formsData = (await supabase
-        .from("external_exit_forms")
-        .select("reservation_id, responsible_name, destination, departure_at, return_at, items, estado")).data ?? [];
-      for (const f of formsData as Row[]) {
+      for (const f of (fRes.data ?? []) as Row[]) {
         if (f.reservation_id) formPorReserva.set(String(f.reservation_id), f);
       }
       const reservados: Record<string, number> = {};
@@ -350,8 +345,8 @@ function Page() {
               placasAsignadas.push(...parsePlacas(mPlacas[1]));
             }
           }
-          if (!usosPorRecurso[x.resource_id]) usosPorRecurso[x.resource_id] = [];
-          usosPorRecurso[x.resource_id].push({
+          const listaUsos = (usosPorRecurso[x.resource_id] ??= []);
+          listaUsos.push({
             id: res.id,
             cantidad: cant,
             esExterno: esPrestamoExterno,
@@ -637,7 +632,7 @@ function Page() {
     let faltanMant = Math.max(0, Number(r.maintenance_quantity ?? 0) - mantRegistradas);
     let faltanFuera = Math.max(0, Number(r.out_of_service_quantity ?? 0) - fueraRegistradas);
     for (let idx = 0; idx < totalUnidades && (faltanMant > 0 || faltanFuera > 0); idx++) {
-      const clave = placasReg[idx] ? placasReg[idx] : `SIN_PLACA_${idx + 1}`;
+      const clave = placasReg[idx] ?? `SIN_PLACA_${idx + 1}`;
       if (!copia[clave]) {
         if (faltanMant > 0) {
           copia[clave] = { estado: "MANTENIMIENTO", motivo: "En mantenimiento" };
@@ -660,7 +655,7 @@ function Page() {
       const totalUnidades = Math.max(Number(recursoMantModal.quantity_total ?? 0), placasReg.length, 1);
       const clavesValidas = new Set<string>();
       for (let idx = 0; idx < totalUnidades; idx++) {
-        clavesValidas.add(placasReg[idx] ? placasReg[idx] : `SIN_PLACA_${idx + 1}`);
+        clavesValidas.add(placasReg[idx] ?? `SIN_PLACA_${idx + 1}`);
       }
       const filtrado: MapaEstadosPlaca = {};
       let mantCount = 0;
@@ -1442,7 +1437,7 @@ function Page() {
               const fueraCount = Math.max(0, Number(rModal.out_of_service_quantity ?? 0) - fueraPorPlacaModal);
               type FilaEstadoUnidad = {
                 placa: string;
-                estado: "En uso" | "En mantenimiento" | "Fuera de servicio" | "Disponible";
+                estado: "En uso" | "En uso (Laboratorio)" | "En préstamo externo" | "En mantenimiento" | "Fuera de servicio" | "Disponible";
                 badgeClass: string;
                 detalle: string;
               };
@@ -1482,8 +1477,8 @@ function Page() {
               let mantRestante = mantCount;
               let fueraRestante = fueraCount;
               for (let idx = 0; idx < totalUnidades; idx++) {
-                const placaUnidad = placasReg[idx] ? placasReg[idx] : "---";
-                const claveEstadoUnidad = placasReg[idx] ? placasReg[idx] : `SIN_PLACA_${idx + 1}`;
+                const placaUnidad = placasReg[idx] ?? "---";
+                const claveEstadoUnidad = placasReg[idx] ?? `SIN_PLACA_${idx + 1}`;
                 const configEspecifica = estadosPlacaModal[claveEstadoUnidad];
                 const placaUpper = placaUnidad.toUpperCase();
                 if (configEspecifica?.estado === "MANTENIMIENTO") {
@@ -1515,7 +1510,9 @@ function Page() {
                       )
                     : -1;
                 if (idxUsoPlaca >= 0) {
-                  const [{ uso }] = usosPendientesPorPlaca.splice(idxUsoPlaca, 1);
+                  const tomado = usosPendientesPorPlaca.splice(idxUsoPlaca, 1)[0];
+                  if (!tomado) continue;
+                  const { uso } = tomado;
                   placasUsadasSet.add(`${idx}-${placaUpper}`);
                   const rango = `${formatearFechaCorta(uso.inicio)} → ${formatearFechaCorta(uso.fin)}`;
                   filas.push({

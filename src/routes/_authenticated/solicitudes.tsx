@@ -36,16 +36,16 @@ function levenshtein(a: string, b: string): number {
   if (!b.length) return a.length;
   const dp = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
-    let prev = dp[0];
+    let prev = dp[0] ?? 0;
     dp[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      const temp = dp[j];
+      const temp = dp[j] ?? 0;
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      dp[j] = Math.min(temp + 1, (dp[j - 1] ?? 0) + 1, prev + cost);
       prev = temp;
     }
   }
-  return dp[b.length];
+  return dp[b.length] ?? 0;
 }
 function coincideDocente(consulta: string, r: Row): boolean {
   const q = normalizarTexto(consulta);
