@@ -69,13 +69,8 @@ function obtenerNombrePractica(r: Row): string {
 }
 function esRechazoPorDisponibilidad(r: Row): boolean {
   if (r.status !== "RECHAZADA") return false;
-  const texto = `${r.rejection_reason ?? ""} ${r.motivo_rechazo ?? ""} ${r.notes ?? ""}`
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-  return /(disponibilidad|disponible|ocupad|cruce|cupo|sin sala|sin equipo|sin recurso|falta de equipo|no hay sala|no hay equipo|no hay recurso|aforo|insumo)/.test(
-    texto
-  );
+  const texto = `${r.rejection_reason ?? ""} ${r.motivo_rechazo ?? ""} ${r.notes ?? ""}`.toLowerCase();
+  return texto.includes("[disponibilidad]");
 }
 function Page() {
   const now = new Date();

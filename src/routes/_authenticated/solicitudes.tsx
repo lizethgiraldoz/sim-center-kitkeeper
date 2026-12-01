@@ -266,19 +266,60 @@ function Page() {
           <DialogHeader>
             <DialogTitle>Rechazar solicitud</DialogTitle>
           </DialogHeader>
-          <Textarea
-            placeholder="Motivo de la decisión (se notificará al docente)"
-            value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
-          />
+          <div className="space-y-4">
+            <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 space-y-2">
+              <p className="text-xs font-medium text-destructive">
+                Opción 1 · Causal contabilizada en estadísticas
+              </p>
+              <Button
+                type="button"
+                variant="destructive"
+                className="w-full"
+                onClick={async () => {
+                  if (!rechazo) return;
+                  const razonDisp = "[Disponibilidad] Sin disponibilidad de sala, equipo o insumos en el horario solicitado.";
+                  if (
+                    await run(
+                      supabase.rpc("rechazar_reserva", { _id: rechazo.id, _reason: razonDisp }),
+                      "Reserva rechazada por disponibilidad"
+                    )
+                  ) {
+                    window.__lovableEvents?.track?.("project.reservation_status_changed", { status: "RECHAZADA" });
+                    void notifyReservationPush({
+                      data: {
+                        reservationId: rechazo.id,
+                        title: "Reserva rechazada por disponibilidad",
+                        body: `${rechazo.activities?.name ?? "Tu reserva"} fue rechazada por falta de disponibilidad de sala o recursos.`,
+                      },
+                    }).catch(() => {});
+                    setRechazo(null);
+                  }
+                }}
+              >
+                Rechazar por disponibilidad
+              </Button>
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">
+                Opción 2 · Otro motivo de rechazo (no suma a disponibilidad)
+              </p>
+              <Textarea
+                placeholder="Escribe otro motivo de rechazo (se notificará al docente)"
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
+              />
+            </div>
+          </div>
           <DialogFooter>
             <Button
-              variant="destructive"
+              variant="outline"
               disabled={!motivo.trim()}
               onClick={async () => {
+                if (!rechazo) return;
+                const limpio = motivo.trim().replace(/^\[disponibilidad\]\s*/i, "");
                 if (
                   await run(
-                    supabase.rpc("rechazar_reserva", { _id: rechazo.id, _reason: motivo.trim() }),
+                    supabase.rpc("rechazar_reserva", { _id: rechazo.id, _reason: limpio }),
                     "Reserva rechazada"
                   )
                 ) {
@@ -287,14 +328,14 @@ function Page() {
                     data: {
                       reservationId: rechazo.id,
                       title: "Reserva rechazada",
-                      body: `${rechazo.activities?.name ?? "Tu reserva"} fue rechazada. Motivo: ${motivo.trim().slice(0, 100)}`,
+                      body: `${rechazo.activities?.name ?? "Tu reserva"} fue rechazada. Motivo: ${limpio.slice(0, 100)}`,
                     },
                   }).catch(() => toast.warning("El cambio se guardó, pero no se pudo enviar el aviso."));
                   setRechazo(null);
                 }
               }}
             >
-              Confirmar rechazo
+              Confirmar rechazo con otro motivo
             </Button>
           </DialogFooter>
         </DialogContent>
