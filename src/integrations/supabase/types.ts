@@ -20,18 +20,21 @@ export type Database = {
           description: string | null
           id: string
           name: string
+          programas: string[]
         }
         Insert: {
           default_duration_minutes?: number
           description?: string | null
           id?: string
           name: string
+          programas?: string[]
         }
         Update: {
           default_duration_minutes?: number
           description?: string | null
           id?: string
           name?: string
+          programas?: string[]
         }
         Relationships: []
       }
@@ -797,6 +800,15 @@ export type Database = {
         Args: { _campo: string; _detalle?: string; _id: string; _valor: string }
         Returns: undefined
       }
+      aprobar_prestamo_externo: {
+        Args: {
+          _autoriza: Json
+          _form_id: string
+          _items: Json
+          _reservation_id: string
+        }
+        Returns: undefined
+      }
       aprobar_reserva: { Args: { _id: string }; Returns: undefined }
       aprobar_reserva_con_espacio: {
         Args: { _id: string; _space_id: string }
@@ -890,6 +902,10 @@ export type Database = {
       puede_ver_reserva: { Args: { _rid: string }; Returns: boolean }
       reasignar_espacio: {
         Args: { _id: string; _new_space_id: string }
+        Returns: undefined
+      }
+      rechazar_prestamo_externo: {
+        Args: { _form_id: string; _motivo: string; _reservation_id: string }
         Returns: undefined
       }
       rechazar_reserva: {
