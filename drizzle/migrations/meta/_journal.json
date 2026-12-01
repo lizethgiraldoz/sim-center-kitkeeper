@@ -78,6 +78,13 @@
       "when": 1796098387943,
       "tag": "0010_allow_verified_administrator_bootstrap",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796101792955,
+      "tag": "0011_date_validations_tracking_and_reservations",
+      "breakpoints": true
     }
   ]
 }

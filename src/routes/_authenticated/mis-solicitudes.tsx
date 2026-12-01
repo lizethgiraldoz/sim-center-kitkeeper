@@ -15,6 +15,7 @@ import { DetalleReserva } from "@/components/DetalleReserva";
 import { Titulo } from "@/components/SoloAdmin";
 import { notifyReservationPush } from "@/lib/push.functions";
 import { RESERVA_SELECT, fmt, hora, useSessionUser, type Row } from "@/lib/app-data";
+import { canTeacherCancel } from "@/lib/date-rules";
 export const Route = createFileRoute("/_authenticated/mis-solicitudes")({
   head: () => ({ meta: [
     { title: "Mis solicitudes · Laboratorio de Simulación UdeA" },
@@ -155,7 +156,7 @@ function Page() {
                           </span>
                         )}
                       </Button>
-                      {["SOLICITADA", "APROBADA"].includes(r.status) && (
+                      {canTeacherCancel(r) && (
                         <Button
                           size="sm"
                           variant="ghost"

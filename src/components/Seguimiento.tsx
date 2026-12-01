@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { fmt, hora, type Row } from "@/lib/app-data";
 import { notifyReservationPush } from "@/lib/push.functions";
+import { canEditMontage, canRecordAttendance } from "@/lib/date-rules";
 export const MONTAJE = [
   { v: "PENDIENTE", l: "Pendiente", c: "bg-destructive" },
   { v: "EN_MONTAJE", l: "En montaje", c: "bg-warning" },
@@ -98,6 +99,8 @@ export function Seguimiento({ r, onChanged, panel = "montaje" }: { r: Row; onCha
   };
   const actual = MONTAJE.find((m) => m.v === r.estado_montaje) ?? { v: "PENDIENTE", l: "Pendiente", c: "bg-destructive" };
   const asistio = r.asistencia === "ASISTIO";
+  const montajeState = canEditMontage(r);
+  const puedeAsistencia = canRecordAttendance(r.starts_at);
   const hayDetalleFalta =
     Object.keys(seleccionados).length > 0 || textoFalta.trim().length > 0;
   const devuelto = r.salida_estado === "RETORNADO";
@@ -193,8 +196,10 @@ export function Seguimiento({ r, onChanged, panel = "montaje" }: { r: Row; onCha
         {panel === "montaje" && <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">Montaje:</span>
           <span className={`inline-block h-3 w-3 rounded-full ${actual.c}`} aria-hidden />
-          {asistio ? (
-            <span className="font-semibold text-success">Listo (asistencia registrada)</span>
+          {!montajeState.allowed ? (
+            <span className={`font-semibold ${asistio ? "text-success" : "text-muted-foreground"}`}>
+              {actual.l} ({montajeState.reason})
+            </span>
           ) : (
             <select
               aria-label="Estado del montaje"
@@ -219,7 +224,7 @@ export function Seguimiento({ r, onChanged, panel = "montaje" }: { r: Row; onCha
           {r.estado_montaje === "FALTA_EQUIPO" && (
             <div className="flex flex-wrap items-center gap-1.5">
               {r.falta_equipo && <span className="text-destructive font-medium">Falta: {r.falta_equipo}</span>}
-              {!asistio && (
+              {montajeState.allowed && (
                 <Button
                   type="button"
                   size="sm"
@@ -258,7 +263,9 @@ export function Seguimiento({ r, onChanged, panel = "montaje" }: { r: Row; onCha
           <span className="font-semibold">Asistencia del docente:</span>
           {r.asistencia === "ASISTIO" ? (
             <span className="text-success font-semibold">Asistió</span>
-          ) : r.asistencia === "NO_ASISTIO" ? <span className="text-destructive font-semibold">No asistió</span> : (
+          ) : r.asistencia === "NO_ASISTIO" ? <span className="text-destructive font-semibold">No asistió</span> : !puedeAsistencia ? (
+            <span className="text-muted-foreground">Disponible cuando inicie la práctica</span>
+          ) : (
             <>
               <Button size="sm" className="h-7" variant="outline" onClick={() => void set("asistencia", "ASISTIO")}>
                 Asistió
