@@ -3,6 +3,8 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { CalendarIcon, ClipboardList, Plus, Trash2, Truck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyReservationPush } from "@/lib/push.functions";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -332,6 +334,10 @@ export function FormularioReserva({ activities, onDone }: { spaces?: Row[]; acti
       })
       .join("\n");
   }, [prestamoItems]);
+  const avisarNueva = async (data: unknown, externa = false) => {
+    if (!data || typeof data !== "object" || !("id" in data) || typeof data.id !== "string") return;
+    await notifyReservationPush({ data: { reservationId: data.id, title: externa ? "Nueva solicitud de préstamo y salida externa" : "Nueva solicitud de reserva", body: `${h.solicitante_nombre || "Un docente"} envió una solicitud para revisión.` } }).catch(() => toast.warning("La solicitud se guardó, pero no se pudo enviar el aviso."));
+  };
   const submit = async () => {
     setErr("");
     if (salida) {
@@ -383,8 +389,9 @@ export function FormularioReserva({ activities, onDone }: { spaces?: Row[]; acti
           accepts_responsibility: true,
         },
       };
-      const { error } = await supabase.rpc("crear_solicitud_formulario", { _f: fPrestamo });
+      const { data, error } = await supabase.rpc("crear_solicitud_formulario", { _f: fPrestamo });
       if (error) { setErr(error.message); return; }
+      await avisarNueva(data, true);
       onDone("Solicitud de préstamo y salida externa enviada para autorización del Laboratorio de Simulación.");
       return;
     }
@@ -418,8 +425,8 @@ export function FormularioReserva({ activities, onDone }: { spaces?: Row[]; acti
       const sesiones = [{ s: f.starts_at, e: f.ends_at, l: ymd }, ...extras.map((x) => ({ s: new Date(`${x.fecha}T${x.inicio}:00-05:00`).toISOString(), e: new Date(`${x.fecha}T${x.fin}:00-05:00`).toISOString(), l: x.fecha }))];
       let creadas = 0; const errores: string[] = [];
       for (const ses of sesiones) {
-        const { error } = await supabase.rpc("crear_solicitud_formulario", { _f: { ...f, starts_at: ses.s, ends_at: ses.e } });
-        if (error) errores.push(`${ses.l}: ${error.message}`); else creadas++;
+        const { data, error } = await supabase.rpc("crear_solicitud_formulario", { _f: { ...f, starts_at: ses.s, ends_at: ses.e } });
+        if (error) errores.push(`${ses.l}: ${error.message}`); else { creadas++; await avisarNueva(data); }
       }
       if (!creadas) { setErr(`No se pudo crear ninguna solicitud. ${errores[0] ?? ""}`); return; }
       onDone(`Se crearon ${creadas} solicitudes.${errores.length ? ` No se crearon: ${errores.join(" · ")}` : ""}`);
@@ -428,14 +435,16 @@ export function FormularioReserva({ activities, onDone }: { spaces?: Row[]; acti
     if (modo === "MISMO" && semanas > 1) {
       const { data, error } = await supabase.rpc("crear_reservas_recurrentes", { _f: f, _semanas: semanas });
       if (error) { setErr(error.message); return; }
-      const res = data as { creadas?: number; errores?: string[] } | null;
+      const res = data as { creadas?: number; errores?: string[]; ids?: string[] } | null;
       const errores = res?.errores ?? [];
       if (!res?.creadas) { setErr(`No se pudo crear ninguna solicitud. ${errores[0] ?? ""}`); return; }
+      for (const id of res.ids ?? []) await avisarNueva({ id });
       onDone(`Se crearon ${res.creadas} solicitudes (una por semana).${errores.length ? ` Sin cupo en: ${errores.join(" · ")}` : ""} El administrador asignará el espacio al revisarlas.`);
       return;
     }
-    const { error } = await supabase.rpc("crear_solicitud_formulario", { _f: f });
+    const { data, error } = await supabase.rpc("crear_solicitud_formulario", { _f: f });
     if (error) { setErr(error.message); return; }
+    await avisarNueva(data);
     onDone("Solicitud enviada. El administrador asignará el espacio al revisarla.");
   };
   const E = (k: keyof typeof EXT0, t: string, type = "text", placeholder = "", className = "") => (

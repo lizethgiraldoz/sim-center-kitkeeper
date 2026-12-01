@@ -64,6 +64,13 @@
       "when": 1796095024302,
       "tag": "0008_restrict_surgical_instruments_select_to_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796096550443,
+      "tag": "0009_admin_assignment_and_tracking_invariants",
+      "breakpoints": true
     }
   ]
 }

@@ -935,6 +935,7 @@ function ModalGestionPrestamoExterno({
       toast.error(error.message);
       return;
     }
+    void notifyReservationPush({ data: { reservationId: r.id, title: valor === "ENTREGADO" ? "Equipos entregados" : "Equipos devueltos", body: valor === "ENTREGADO" ? "Se registró la entrega física de los equipos de tu préstamo." : "Se registró la devolución de los equipos de tu préstamo." } }).catch(() => toast.warning("El cambio se guardó, pero no se pudo enviar el aviso."));
     toast.success(valor === "ENTREGADO" ? "Entrega física registrada" : "Devolución registrada; equipos liberados");
     onChanged();
   };

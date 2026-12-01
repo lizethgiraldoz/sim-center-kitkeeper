@@ -891,6 +891,10 @@ export type Database = {
         }[]
       }
       generar_alertas_proximas: { Args: never; Returns: number }
+      habilitar_administrador: {
+        Args: { _user_id: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

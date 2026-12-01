@@ -16,6 +16,7 @@ import { Route as AuthenticatedDisponibilidadRouteImport } from './routes/_authe
 import { Route as AuthenticatedDocentesRouteImport } from './routes/_authenticated/docentes'
 import { Route as AuthenticatedInventarioRouteImport } from './routes/_authenticated/inventario'
 import { Route as AuthenticatedMisSolicitudesRouteImport } from './routes/_authenticated/mis-solicitudes'
+import { Route as AuthenticatedMontajeRouteImport } from './routes/_authenticated/montaje'
 import { Route as AuthenticatedNuevaReservaRouteImport } from './routes/_authenticated/nueva-reserva'
 import { Route as AuthenticatedPrestamosExternosRouteImport } from './routes/_authenticated/prestamos-externos'
 import { Route as AuthenticatedReportesRouteImport } from './routes/_authenticated/reportes'
@@ -58,6 +59,11 @@ const AuthenticatedMisSolicitudesRoute =
     path: '/mis-solicitudes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMontajeRoute = AuthenticatedMontajeRouteImport.update({
+  id: '/montaje',
+  path: '/montaje',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedNuevaReservaRoute =
   AuthenticatedNuevaReservaRouteImport.update({
     id: '/nueva-reserva',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/docentes': typeof AuthenticatedDocentesRoute
   '/inventario': typeof AuthenticatedInventarioRoute
   '/mis-solicitudes': typeof AuthenticatedMisSolicitudesRoute
+  '/montaje': typeof AuthenticatedMontajeRoute
   '/nueva-reserva': typeof AuthenticatedNuevaReservaRoute
   '/prestamos-externos': typeof AuthenticatedPrestamosExternosRoute
   '/reportes': typeof AuthenticatedReportesRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/docentes': typeof AuthenticatedDocentesRoute
   '/inventario': typeof AuthenticatedInventarioRoute
   '/mis-solicitudes': typeof AuthenticatedMisSolicitudesRoute
+  '/montaje': typeof AuthenticatedMontajeRoute
   '/nueva-reserva': typeof AuthenticatedNuevaReservaRoute
   '/prestamos-externos': typeof AuthenticatedPrestamosExternosRoute
   '/reportes': typeof AuthenticatedReportesRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/_authenticated/docentes': typeof AuthenticatedDocentesRoute
   '/_authenticated/inventario': typeof AuthenticatedInventarioRoute
   '/_authenticated/mis-solicitudes': typeof AuthenticatedMisSolicitudesRoute
+  '/_authenticated/montaje': typeof AuthenticatedMontajeRoute
   '/_authenticated/nueva-reserva': typeof AuthenticatedNuevaReservaRoute
   '/_authenticated/prestamos-externos': typeof AuthenticatedPrestamosExternosRoute
   '/_authenticated/reportes': typeof AuthenticatedReportesRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/docentes'
     | '/inventario'
     | '/mis-solicitudes'
+    | '/montaje'
     | '/nueva-reserva'
     | '/prestamos-externos'
     | '/reportes'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/docentes'
     | '/inventario'
     | '/mis-solicitudes'
+    | '/montaje'
     | '/nueva-reserva'
     | '/prestamos-externos'
     | '/reportes'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/_authenticated/docentes'
     | '/_authenticated/inventario'
     | '/_authenticated/mis-solicitudes'
+    | '/_authenticated/montaje'
     | '/_authenticated/nueva-reserva'
     | '/_authenticated/prestamos-externos'
     | '/_authenticated/reportes'
@@ -229,6 +241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMisSolicitudesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/montaje': {
+      id: '/_authenticated/montaje'
+      path: '/montaje'
+      fullPath: '/montaje'
+      preLoaderRoute: typeof AuthenticatedMontajeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/nueva-reserva': {
       id: '/_authenticated/nueva-reserva'
       path: '/nueva-reserva'
@@ -273,6 +292,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDocentesRoute: typeof AuthenticatedDocentesRoute
   AuthenticatedInventarioRoute: typeof AuthenticatedInventarioRoute
   AuthenticatedMisSolicitudesRoute: typeof AuthenticatedMisSolicitudesRoute
+  AuthenticatedMontajeRoute: typeof AuthenticatedMontajeRoute
   AuthenticatedNuevaReservaRoute: typeof AuthenticatedNuevaReservaRoute
   AuthenticatedPrestamosExternosRoute: typeof AuthenticatedPrestamosExternosRoute
   AuthenticatedReportesRoute: typeof AuthenticatedReportesRoute
@@ -285,6 +305,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDocentesRoute: AuthenticatedDocentesRoute,
   AuthenticatedInventarioRoute: AuthenticatedInventarioRoute,
   AuthenticatedMisSolicitudesRoute: AuthenticatedMisSolicitudesRoute,
+  AuthenticatedMontajeRoute: AuthenticatedMontajeRoute,
   AuthenticatedNuevaReservaRoute: AuthenticatedNuevaReservaRoute,
   AuthenticatedPrestamosExternosRoute: AuthenticatedPrestamosExternosRoute,
   AuthenticatedReportesRoute: AuthenticatedReportesRoute,

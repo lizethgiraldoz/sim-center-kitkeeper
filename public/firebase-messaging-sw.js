@@ -4,7 +4,8 @@ self.addEventListener('notificationclick', (event) => {
   const data = event.notification.data || {};
   const fcm = data.FCM_MSG || {};
   const path = (fcm.data && fcm.data.path) || data.path || '/';
-  const url = new URL(path, self.location.origin).href;
+  const candidate = new URL(path, self.location.origin);
+  const url = candidate.origin === self.location.origin ? candidate.href : self.location.origin;
   event.stopImmediatePropagation();
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

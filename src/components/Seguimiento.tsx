@@ -19,7 +19,7 @@ const SALIDA = [
   { v: "ENTREGADO", l: "Entregado" },
   { v: "RETORNADO", l: "Recibido / Retornado" },
 ];
-export function Seguimiento({ r, onChanged }: { r: Row; onChanged: () => void }) {
+export function Seguimiento({ r, onChanged, panel = "montaje" }: { r: Row; onChanged: () => void; panel?: "montaje" | "asistencia" }) {
   const [modalFalta, setModalFalta] = useState(false);
   const [seleccionados, setSeleccionados] = useState<Record<string, number>>({});
   const [textoFalta, setTextoFalta] = useState("");
@@ -40,15 +40,15 @@ export function Seguimiento({ r, onChanged }: { r: Row; onChanged: () => void })
     }
     toast.success("Seguimiento actualizado");
     onChanged();
-    if (campo === "montaje") {
-      const l = MONTAJE.find((m) => m.v === valor)?.l ?? valor;
+    if (["montaje", "asistencia", "salida"].includes(campo)) {
+      const l = MONTAJE.find((m) => m.v === valor)?.l ?? (valor === "ASISTIO" ? "Asistió" : valor === "NO_ASISTIO" ? "No asistió" : valor);
       void notifyReservationPush({
         data: {
           reservationId: r.id,
-          title: "Cambio en el montaje",
-          body: `${r.activities?.name ?? "Tu reserva"} (${fmt(r.starts_at)}): montaje ${l}${detalle ? ` — falta: ${detalle}` : ""}.`,
+          title: campo === "montaje" ? "Cambio en el montaje" : campo === "asistencia" ? "Asistencia registrada" : "Cambio en el préstamo",
+          body: `${r.activities?.name ?? "Tu reserva"} (${fmt(r.starts_at)}): ${l}${detalle ? ` — falta: ${detalle}` : ""}.`,
         },
-      }).catch(() => {});
+      }).catch(() => toast.warning("El seguimiento se guardó, pero no se pudo enviar el aviso."));
     }
     return true;
   };
@@ -96,7 +96,7 @@ export function Seguimiento({ r, onChanged }: { r: Row; onChanged: () => void })
       setModalFalta(false);
     }
   };
-  const actual = MONTAJE.find((m) => m.v === r.estado_montaje) ?? MONTAJE[0]!;
+  const actual = MONTAJE.find((m) => m.v === r.estado_montaje) ?? { v: "PENDIENTE", l: "Pendiente", c: "bg-destructive" };
   const asistio = r.asistencia === "ASISTIO";
   const hayDetalleFalta =
     Object.keys(seleccionados).length > 0 || textoFalta.trim().length > 0;
@@ -190,13 +190,14 @@ export function Seguimiento({ r, onChanged }: { r: Row; onChanged: () => void })
         </div>
       ) : (
       <div className="mt-2 space-y-2 rounded-lg border bg-muted/40 p-2 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
+        {panel === "montaje" && <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">Montaje:</span>
           <span className={`inline-block h-3 w-3 rounded-full ${actual.c}`} aria-hidden />
           {asistio ? (
             <span className="font-semibold text-success">Listo (asistencia registrada)</span>
           ) : (
             <select
+              aria-label="Estado del montaje"
               className="h-7 rounded border bg-background px-1.5 text-foreground"
               value={actual.v}
               onChange={(e) => {
@@ -232,7 +233,7 @@ export function Seguimiento({ r, onChanged }: { r: Row; onChanged: () => void })
               )}
             </div>
           )}
-        </div>
+        </div>}
         {r.leaves_faculty && (
           <div className="flex flex-wrap items-center gap-1">
             <span className="font-semibold">Salida externa:</span>
@@ -253,11 +254,11 @@ export function Seguimiento({ r, onChanged }: { r: Row; onChanged: () => void })
             })}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-1">
+        {panel === "asistencia" && <div className="flex flex-wrap items-center gap-1">
           <span className="font-semibold">Asistencia del docente:</span>
           {r.asistencia === "ASISTIO" ? (
             <span className="text-success font-semibold">Asistió</span>
-          ) : (
+          ) : r.asistencia === "NO_ASISTIO" ? <span className="text-destructive font-semibold">No asistió</span> : (
             <>
               <Button size="sm" className="h-7" variant="outline" onClick={() => void set("asistencia", "ASISTIO")}>
                 Asistió
@@ -276,7 +277,7 @@ export function Seguimiento({ r, onChanged }: { r: Row; onChanged: () => void })
               </Button>
             </>
           )}
-        </div>
+        </div>}
       </div>
       )}
       <Dialog open={modalFalta} onOpenChange={(o) => !o && setModalFalta(false)}>

@@ -30,8 +30,9 @@ const ADMIN = [
   { title: "Disponibilidad y bloqueos", url: "/disponibilidad", icon: CalendarRange },
   { title: "Gestión prácticas en laboratorio", url: "/solicitudes", icon: ClipboardCheck },
   { title: "Préstamos y salidas externas", url: "/prestamos-externos", icon: Truck },
-  { title: "Asistencia y montaje", url: "/asistencia", icon: UserX },
-  { title: "Verificación de docentes", url: "/docentes", icon: UserCheck },
+  { title: "Avance del montaje", url: "/montaje", icon: ClipboardCheck },
+  { title: "Asistencias e inasistencias", url: "/asistencia", icon: UserX },
+  { title: "Cuentas y administradores", url: "/docentes", icon: UserCheck },
   { title: "Inventario y quirófano", url: "/inventario", icon: Boxes },
   { title: "Estadísticas", url: "/reportes", icon: BarChart3 },
 ] as const;

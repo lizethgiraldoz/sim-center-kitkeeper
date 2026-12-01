@@ -8,7 +8,7 @@ import { SoloAdmin, Titulo } from "@/components/SoloAdmin";
 import { Seguimiento } from "@/components/Seguimiento";
 import { RESERVA_SELECT, fmt, hora, type Row } from "@/lib/app-data";
 export const Route = createFileRoute("/_authenticated/asistencia")({
-  head: () => ({ meta: [{ title: "Asistencia y montaje · Laboratorio de Simulación UdeA" }, { name: "description", content: "Registro de asistencia de docentes, avance del montaje y faltas." }] }),
+  head: () => ({ meta: [{ title: "Asistencias · Laboratorio de Simulación UdeA" }, { name: "description", content: "Asistencia de docentes e historial de inasistencias del Laboratorio de Simulación." }] }),
   component: () => <SoloAdmin><Page /></SoloAdmin>,
 });
 function Page() {
@@ -28,15 +28,15 @@ function Page() {
   const all = ((q.data ?? []) as Row[]).filter((r) => !r.leaves_faculty);
   const registro = all.filter((r) => ["APROBADA", "EN_CURSO"].includes(r.status));
   const faltas = all
-    .filter((r) => r.asistencia === "NO_ASISTIO" || r.estado_montaje === "FALTA_EQUIPO")
+    .filter((r) => r.asistencia === "NO_ASISTIO")
     .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
   return (
     <div>
-      <Titulo t="Asistencia y montaje" d="Registra la asistencia de los docentes y el avance del montaje de cada práctica aprobada" />
+      <Titulo t="Asistencias" d="Registro de asistencia de docentes" />
       <Tabs value={tab} onValueChange={setTab} className="mb-4">
         <TabsList>
           <TabsTrigger value="REGISTRO">Registro ({registro.length})</TabsTrigger>
-          <TabsTrigger value="FALTAS">Faltas e inasistencias ({faltas.length})</TabsTrigger>
+          <TabsTrigger value="FALTAS">Inasistencias ({faltas.length})</TabsTrigger>
         </TabsList>
       </Tabs>
       <div className="space-y-3">
@@ -51,7 +51,7 @@ function Page() {
                   <p className="text-sm text-muted-foreground">
                     {r.spaces?.name ?? "Sin espacio"} · {fmt(r.starts_at)} – {hora(r.ends_at)} · {r.docente_responsable_nombre ?? r.solicitante_nombre ?? "—"}
                   </p>
-                  <Seguimiento r={r} onChanged={() => q.refetch()} />
+                  <Seguimiento panel="asistencia" r={r} onChanged={() => q.refetch()} />
                 </CardContent>
               </Card>
             ))
