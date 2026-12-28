@@ -306,7 +306,7 @@ function Page() {
         supabase.from("quirofano_instrumental").select("*"),
         supabase
           .from("reservation_resources")
-          .select("resource_id, quantity, cantidad_aprobada, resources(name), reservations!inner(id, status, starts_at, ends_at, leaves_faculty, salida_estado, solicitante_nombre, docente_responsable_nombre, notes, spaces(name))")
+          .select("resource_id, quantity, cantidad_aprobada, resources(name), reservations!inner(id, status, starts_at, ends_at, leaves_faculty, salida_estado, asistencia, solicitante_nombre, docente_responsable_nombre, notes, spaces(name))")
           .in("reservations.status", ["APROBADA", "EN_CURSO"]),
         supabase
           .from("external_borrow_forms")
@@ -324,9 +324,9 @@ function Page() {
         const esPrestamoExterno = Boolean(res.leaves_faculty);
         const yaCerrado = esPrestamoExterno
           ? res.salida_estado === "RETORNADO"
-          : ["ASISTIO", "NO_ASISTIO", "CANCELADA", "FINALIZADA"].includes(
-              String((res as Row).attendance_status ?? "").toUpperCase()
-            ) || res.status === "FINALIZADA";
+          : ["ASISTIO", "NO_ASISTIO"].includes(
+              String((res as Row).asistencia ?? "").toUpperCase()
+            ) || res.status === "CANCELADA";
         if (yaCerrado) return;
         const cant = Number(x.cantidad_aprobada ?? x.quantity ?? 0);
         if (cant > 0) {
