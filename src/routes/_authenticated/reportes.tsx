@@ -45,7 +45,6 @@ const ESTADO_COLOR: Record<string, string> = {
   RECHAZADA: "var(--destructive)",
   EN_CURSO: "var(--chart-3)",
   CANCELADA: "var(--muted-foreground)",
-  FINALIZADA: "var(--primary)",
 };
 const horaB = (iso: string) =>
   +new Date(iso).toLocaleTimeString("en-GB", { timeZone: "America/Bogota", hour: "2-digit" }).slice(0, 2);
@@ -120,7 +119,7 @@ function Page() {
     },
   });
   const rs = q.data?.rs ?? [];
-  const activas = rs.filter((r) => ["APROBADA", "EN_CURSO", "FINALIZADA"].includes(r.status));
+  const activas = rs.filter((r) => ["APROBADA", "EN_CURSO"].includes(r.status));
   const dias = Math.max(1, Math.round((new Date(hasta).getTime() - new Date(desde).getTime()) / 86400000) + 1);
   const habiles = Math.max(1, Math.round((dias * 5) / 7));
   const ocup = Math.min(100, (activas.reduce((a, r) => a + dur(r), 0) / ((q.data?.nSpaces ?? 1) * habiles * 12)) * 100);
@@ -165,7 +164,7 @@ function Page() {
     rs.filter(
       (r) =>
         r.asistencia ||
-        (["APROBADA", "EN_CURSO", "FINALIZADA"].includes(r.status) && new Date(r.ends_at) < now)
+        (["APROBADA", "EN_CURSO"].includes(r.status) && new Date(r.ends_at) < now)
     ),
     (r) => (r.asistencia === "ASISTIO" ? "Asistió" : r.asistencia === "NO_ASISTIO" ? "No asistió" : "Sin registrar")
   );
