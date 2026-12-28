@@ -538,9 +538,9 @@ function Page() {
                       <p className="text-xs">
                         <strong>Dispositivos solicitados:</strong> {resumenElementosPrestados(r)}
                       </p>
-                      {form?.estado === "SALIDA_RECHAZADA" && form?.motivo_rechazo && (
+                      {form?.estado === "SALIDA_RECHAZADA" && form?.observaciones && (
                         <p className="text-xs text-destructive bg-destructive/10 rounded px-2 py-1">
-                          <strong>Motivo de rechazo:</strong> {form.motivo_rechazo}
+                          <strong>Motivo de rechazo:</strong> {form.observaciones}
                         </p>
                       )}
                     </div>
