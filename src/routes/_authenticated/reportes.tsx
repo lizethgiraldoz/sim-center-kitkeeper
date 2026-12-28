@@ -69,7 +69,7 @@ function obtenerNombrePractica(r: Row): string {
 }
 function esRechazoPorDisponibilidad(r: Row): boolean {
   if (r.status !== "RECHAZADA") return false;
-  const texto = `${r.rejection_reason ?? ""} ${r.motivo_rechazo ?? ""} ${r.notes ?? ""}`.toLowerCase();
+  const texto = `${r.rejection_category === "DISPONIBILIDAD" ? "[disponibilidad]" : ""} ${r.rejection_reason ?? ""} ${r.notes ?? ""}`.toLowerCase();
   return texto.includes("[disponibilidad]");
 }
 function Page() {
@@ -160,7 +160,7 @@ function Page() {
     .sort((a, b) => b.value - a.value);
   const datosProg = vistaProg === "PORCENTAJE" ? progPct : progDetalle;
   const estados = count(rs, (r) => r.status);
-  const estadoNombre: Record<string, string> = { APROBADA: "Aprobada", SOLICITADA: "Solicitada", CANCELADA: "Cancelada", RECHAZADA: "Rechazada", EN_CURSO: "En curso", FINALIZADA: "Finalizada" };
+  const estadoNombre: Record<string, string> = { APROBADA: "Aprobada", SOLICITADA: "Solicitada", CANCELADA: "Cancelada", RECHAZADA: "Rechazada", EN_CURSO: "En curso" };
   const asist = count(
     rs.filter(
       (r) =>
